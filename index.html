@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ff6b9d" />
+  <link rel="manifest" href="manifest.json" />
+  <title>آيس كريم حور ومريم</title>
+  <style>
+    :root {
+      --bg: #fff5f8;
+      --card: #ffffff;
+      --accent: #ff5c8d;
+      --accent-dark: #d9386a;
+      --text: #222222;
+      --muted: #666666;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    .app {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      gap: 8px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 8px 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      font-weight: 700;
+      font-size: 0.95rem;
+      flex: 0 0 auto;
+    }
+
+    .stage {
+      flex: 1.25 1 0;
+      min-height: 0;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+    }
+
+    .stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 14px;
+    }
+
+    .badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0,0,0,0.72);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .queue-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .q-slot {
+      background: var(--card);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 6px 8px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .q-slot.active {
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      background: #ffe8f0;
+    }
+
+    .order-box {
+      flex: 0.65 1 0;
+      min-height: 0;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+
+    .order-title {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .order-items, .tray-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .chip {
+      background: #fff0f5;
+      border: 1px solid #ffc2d6;
+      border-radius: 10px;
+      padding: 4px 10px;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-serve {
+      flex: 1;
+      padding: 11px;
+      font-size: 1.05rem;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-clear {
+      padding: 11px 16px;
+      font-size: 1rem;
+      background: #ececec;
+      color: var(--text);
+    }
+
+    .ingredients {
+      flex: 1.05 1 0;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .ing-btn {
+      background: var(--card);
+      border: 2px solid #ffd6e4;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .ing-btn span.emoji {
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .ing-btn:active {
+      transform: scale(0.97);
+      background: #ffe8f0;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 20;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      background: #fff;
+      border-radius: 22px;
+      padding: 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal button {
+      padding: 13px;
+      font-size: 1.05rem;
+      background: var(--accent);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div id="roundInfo">الزبون: 0 / 15</div>
+      <div id="scoreInfo">النقاط: 0</div>
+      <div id="missedInfo">فائت: 0</div>
+    </div>
+
+    <div class="stage">
+      <div class="badge" id="statusBadge">بانتظار الزبون</div>
+      <img id="moodImg" src="2.jpg" alt="حور ومريم" />
+    </div>
+
+    <div class="queue-bar" id="queueBar">
+      <div class="q-slot" id="slot0">فارغ</div>
+      <div class="q-slot" id="slot1">فارغ</div>
+      <div class="q-slot" id="slot2">فارغ</div>
+    </div>
+
+    <div class="order-box">
+      <div class="order-title" id="orderLabel">الطلب المطلوب:</div>
+      <div class="order-items" id="orderItems"></div>
+      <div class="order-title">الصينية الحالية:</div>
+      <div class="tray-items" id="trayItems"></div>
+    </div>
+
+    <div class="actions-row">
+      <button class="btn-serve" id="serveBtn">تسليم الطلب</button>
+      <button class="btn-clear" id="clearBtn">مسح</button>
+    </div>
+
+    <div class="ingredients" id="ingredientsGrid"></div>
+  </div>
+
+  <div class="overlay" id="endOverlay">
+    <div class="modal">
+      <h2 id="endTitle">انتهت الجولة</h2>
+      <p id="endSummary"></p>
+      <button id="restartBtn">جولة جديدة (15 زبون)</button>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL_CUSTOMERS = 15;
+    const MAX_QUEUE = 3;
+    const SPAWN_INTERVAL_MS = 8000;
+    const EXPIRE_MS = 16000;
+
+    // مكونات كبيرة وواضحة بدون منتجات بلبن
+    const ITEMS = [
+      { id: 'vanilla', name: 'فانيليا', emoji: '🍦' },
+      { id: 'choco', name: 'شوكولاتة', emoji: '🍫' },
+      { id: 'strawberry', name: 'فراولة', emoji: '🍓' },
+      { id: 'mango', name: 'مانجو', emoji: '🥭' },
+      { id: 'cone', name: 'بسكويت', emoji: '🧇' },
+      { id: 'sprinkles', name: 'سبرينكلز', emoji: '🌈' }
+    ];
+
+    let spawnedCount = 0;
+    let score = 0;
+    let missed = 0;
+    let queue = [];
+    let activeIndex = 0;
+    let tray = [];
+    let roundEnded = false;
+    let spawnTimer = null;
+    let tickTimer = null;
+
+    const roundInfo = document.getElementById('roundInfo');
+    const scoreInfo = document.getElementById('scoreInfo');
+    const missedInfo = document.getElementById('missedInfo');
+    const moodImg = document.getElementById('moodImg');
+    const statusBadge = document.getElementById('statusBadge');
+    const orderItemsEl = document.getElementById('orderItems');
+    const trayItemsEl = document.getElementById('trayItems');
+    const ingredientsGrid = document.getElementById('ingredientsGrid');
+    const endOverlay = document.getElementById('endOverlay');
+
+    function buildIngredients() {
+      ingredientsGrid.innerHTML = '';
+      ITEMS.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = 'ing-btn';
+        btn.innerHTML = `<span class="emoji">${item.emoji}</span><span>${item.name}</span>`;
+        btn.addEventListener('click', () => {
+          if (roundEnded) return;
+          tray.push(item.id);
+          renderTray();
+        });
+        ingredientsGrid.appendChild(btn);
+      });
+    }
+
+    function randomOrder() {
+      const count = 2 + Math.floor(Math.random() * 2); // 2 أو 3 مكونات
+      const copy = [...ITEMS];
+      const chosen = [];
+      while (chosen.length < count && copy.length) {
+        const idx = Math.floor(Math.random() * copy.length);
+        chosen.push(copy.splice(idx, 1)[0].id);
+      }
+      return chosen;
+    }
+
+    function spawnCustomer() {
+      if (roundEnded) return;
+      if (spawnedCount >= TOTAL_CUSTOMERS) {
+        checkEndRound();
+        return;
+      }
+      if (queue.length >= MAX_QUEUE) return;
+
+      spawnedCount += 1;
+      const customer = {
+        id: spawnedCount,
+        order: randomOrder(),
+        startTime: Date.now()
+      };
+      queue.push(customer);
+      if (queue.length === 1) activeIndex = 0;
+      scheduleNextSpawn();
+      render();
+    }
+
+    function scheduleNextSpawn() {
+      clearTimeout(spawnTimer);
+      if (roundEnded || spawnedCount >= TOTAL_CUSTOMERS) return;
+      spawnTimer = setTimeout(() => {
+        spawnCustomer();
+      }, SPAWN_INTERVAL_MS);
+    }
+
+    function getMoodImage(elapsedSec) {
+      if (elapsedSec < 6) return '2.jpg';
+      if (elapsedSec <= 10) return '3.jpg';
+      return '4.jpg';
+    }
+
+    function tick() {
+      if (roundEnded) return;
+      const now = Date.now();
+      let changed = false;
+
+      for (let i = queue.length - 1; i >= 0; i--) {
+        if (now - queue[i].startTime >= EXPIRE_MS) {
+          queue.splice(i, 1);
+          missed += 1;
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        if (activeIndex >= queue.length) activeIndex = 0;
+        tray = [];
+        checkEndRound();
+      }
+      render();
+    }
+
+    function checkEndRound() {
+      if (spawnedCount >= TOTAL_CUSTOMERS && queue.length === 0) {
+        roundEnded = true;
+        clearTimeout(spawnTimer);
+        clearInterval(tickTimer);
+        const served = TOTAL_CUSTOMERS - missed;
+        document.getElementById('endTitle').textContent = 'انتهت الجولة!';
+        document.getElementById('endSummary').textContent =
+          `تم خدمة ${served} من ${TOTAL_CUSTOMERS} زبون | النقاط: ${score} | الفائت: ${missed}`;
+        endOverlay.classList.add('show');
+      }
+    }
+
+    function serveOrder() {
+      if (roundEnded || queue.length === 0) return;
+      const current = queue[activeIndex];
+      const expected = [...current.order].sort().join(',');
+      const actual = [...tray].sort().join(',');
+
+      if (expected === actual) {
+        score += 10;
+        queue.splice(activeIndex, 1);
+        if (activeIndex >= queue.length) activeIndex = 0;
+        tray = [];
+
+        // ظهور الزبون التالي فوراً إذا لم يكتمل 15 زبوناً
+        if (spawnedCount < TOTAL_CUSTOMERS) {
+          spawnCustomer();
+        } else {
+          checkEndRound();
+        }
+      } else {
+        score = Math.max(0, score - 2);
+        tray = [];
+      }
+      render();
+    }
+
+    function renderTray() {
+      trayItemsEl.innerHTML = '';
+      if (!tray.length) {
+        trayItemsEl.innerHTML = '<span style="color:#888">اضغط على المكونات بالأسفل</span>';
+        return;
+      }
+      tray.forEach(id => {
+        const item = ITEMS.find(x => x.id === id);
+        const span = document.createElement('span');
+        span.className = 'chip';
+        span.textContent = `${item.emoji} ${item.name}`;
+        trayItemsEl.appendChild(span);
+      });
+    }
+
+    function render() {
+      roundInfo.textContent = `الزبون: ${spawnedCount} / ${TOTAL_CUSTOMERS}`;
+      scoreInfo.textContent = `النقاط: ${score}`;
+      missedInfo.textContent = `فائت: ${missed}`;
+
+      for (let i = 0; i < MAX_QUEUE; i++) {
+        const slot = document.getElementById(`slot${i}`);
+        if (queue[i]) {
+          const sec = Math.floor((Date.now() - queue[i].startTime) / 1000);
+          slot.textContent = `زبون #${queue[i].id} (${sec}ث)`;
+          slot.classList.toggle('active', i === activeIndex);
+          slot.onclick = () => {
+            activeIndex = i;
+            tray = [];
+            render();
+          };
+        } else {
+          slot.textContent = 'فارغ';
+          slot.classList.remove('active');
+          slot.onclick = null;
+        }
+      }
+
+      orderItemsEl.innerHTML = '';
+      if (queue.length > 0) {
+        const current = queue[activeIndex];
+        const elapsedSec = (Date.now() - current.startTime) / 1000;
+        const imgName = getMoodImage(elapsedSec);
+        if (moodImg.getAttribute('src') !== imgName) {
+          moodImg.src = imgName;
+        }
+        statusBadge.textContent = `زبون #${current.id} • ${Math.floor(elapsedSec)}ث`;
+        current.order.forEach(id => {
+          const item = ITEMS.find(x => x.id === id);
+          const span = document.createElement('span');
+          span.className = 'chip';
+          span.textContent = `${item.emoji} ${item.name}`;
+          orderItemsEl.appendChild(span);
+        });
+      } else {
+        moodImg.src = '2.jpg';
+        statusBadge.textContent = 'بانتظار الزبون';
+      }
+
+      renderTray();
+    }
+
+    function startGame() {
+      spawnedCount = 0;
+      score = 0;
+      missed = 0;
+      queue = [];
+      activeIndex = 0;
+      tray = [];
+      roundEnded = false;
+      endOverlay.classList.remove('show');
+      clearTimeout(spawnTimer);
+      clearInterval(tickTimer);
+      buildIngredients();
+      spawnCustomer();
+      tickTimer = setInterval(tick, 250);
+    }
+
+    document.getElementById('serveBtn').addEventListener('click', serveOrder);
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      tray = [];
+      renderTray();
+    });
+    document.getElementById('restartBtn').addEventListener('click', startGame);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    startGame();
+  </script>
+</body>
+</html>
